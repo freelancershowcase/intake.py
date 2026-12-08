@@ -1,6 +1,6 @@
 // Offline support: everything the game needs is cached on first visit.
 // Bump VERSION whenever a file changes so phones pick up the new build.
-const VERSION = 'intakepy-v0.1.1';
+const VERSION = 'intakepy-v0.2.0';
 const FILES = [
   './',
   'index.html',
@@ -9,6 +9,7 @@ const FILES = [
   'js/levels.js',
   'js/python.js',
   'js/main.js',
+  'js/scene.js',
   'js/py-worker.js',
   'js/harness.py',
   'assets/town.png',
