@@ -44,9 +44,13 @@ Runs every right and wrong answer through real Python and checks that the audit,
 
 ## Design rules
 
+The full design system, with the brand book, tokens and live components, is at https://claude.ai/artifact/XkY7zegTLqTZb5ux1NJjTM (private to Yas). The short version:
+
+
 - Scenes are 240 by 135 pixel art, shown only at whole-number scales with no smoothing.
 - Palette: dusk sodium (see `css/style.css`). Sodium orange marks what you selected. Clinic teal marks what the clinic touched. Stamp red is for errors only.
-- Pixelify Sans for labels and titles, Atkinson Hyperlegible Next for reading, Atkinson Hyperlegible Mono for code.
+- Pixelify Sans for labels and titles, Atkinson Hyperlegible Next for reading, Atkinson Hyperlegible Mono for code. Four sizes: 28, 20, 16 and 14px.
+- Spacing on a 4px step: 4, 8, 12, 16, 24, 40.
 - No gradients, glows or shadows.
 
 ## Licences
