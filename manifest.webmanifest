@@ -1,0 +1,15 @@
+{
+  "name": "intake.py",
+  "short_name": "intake.py",
+  "description": "A short game about a clinic that edits memories. You learn real Python as its newest clerk.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#2E2430",
+  "theme_color": "#2E2430",
+  "icons": [
+    { "src": "assets/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "assets/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}
