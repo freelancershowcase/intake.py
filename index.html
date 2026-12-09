@@ -4,7 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#2E2430">
-  <meta name="description" content="A short game about a clinic that edits memories. You learn real Python as its newest clerk.">
+  <meta name="description" content="A short game about a clinic that edits memories. You learn real Python as its newest clerk. A game by Jaz Designs.">
+  <meta name="author" content="Jaz Designs">
   <title>intake.py</title>
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="assets/favicon.png" type="image/png">
@@ -16,8 +17,12 @@
   <div id="game">
     <div id="stage"></div>
     <div id="hud"></div>
+    <button id="menu-btn" class="tape" hidden>menu</button>
+    <div id="coach" class="px" hidden></div>
+    <p id="captions" class="tape" hidden aria-live="polite"></p>
     <div id="app" class="layer"><noscript>intake.py needs JavaScript to run.</noscript></div>
   </div>
+  <script src="js/audio.js"></script>
   <script src="js/levels.js"></script>
   <script src="js/python.js"></script>
   <script src="js/scene.js"></script>

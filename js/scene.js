@@ -10,7 +10,8 @@
     skin: '#d9a894', skinD: '#b98576', leaf: '#6f7f5e', leafD: '#55634a', brick: '#8c3a46', brickD: '#682b3c', mauve: '#8a5a72',
   };
   const FPS = 12;
-  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const motionOff = () => (self.Settings ? Settings.motionReduced() : false);
+  const snd = (n, o) => { if (self.Sound) Sound.play(n, o); };
 
   // ---------- deterministic randomness, so hand-placed details stay put between frames ----------
   function rng(seed) {
@@ -31,7 +32,7 @@
     t: 0, panel: null, calm: false, next: null, lampOn: true, monitorOn: true, cards: 2, drawerOpen: false,
     tilt: { x: 0, y: 0 }, tiltTarget: { x: 0, y: 0 },
     zoom: { z: 1, fx: 0, fy: 0 }, shake: 0,
-    flicker: 0, tube: 0, ranaLook: 0, ranaNextLook: 90, typing: 0, running: 0, crt: 1, blackout: 0,
+    flicker: 0, tube: 0, pan: 0, ranaLook: 0, ranaNextLook: 90, typing: 0, running: 0, crt: 1, blackout: 0,
   };
   let snow = [], stars = [], seeded = null;
 
@@ -368,14 +369,15 @@
     const tx = st.tilt.x, ty = st.tilt.y;
     OX = OY = 0;
     R(0, 0, W, H, C.night);
-    OX = Math.round(tx * -1);
+    const PY = Math.round(st.pan);
+    OX = Math.round(tx * -1); OY = PY;
     for (const s of stars) {
       if (s.y > hz - 40) continue;
       const tw = (st.t + s.p) % 48 < 2;
       P(s.x, s.y, s.b && !tw ? C.snow : tw ? C.night : C.muted);
     }
     // far ridge
-    OX = Math.round(tx * -2); OY = Math.round(ty * -1);
+    OX = Math.round(tx * -2); OY = Math.round(ty * -1) + PY;
     g.fillStyle = C.smoke;
     for (let x = -4; x < W + 4; x++) {
       const h = 10 + Math.round(6 * Math.sin(x / 13) + 4 * Math.sin(x / 5.3 + 1));
@@ -383,7 +385,7 @@
     }
     for (let x = 6; x < W; x += 23) { P(x, hz - 34 - Math.round(6 * Math.sin(x / 13)), C.slushD); }
     // houses and pines
-    OX = Math.round(tx * -3); OY = Math.round(ty * -1);
+    OX = Math.round(tx * -3); OY = Math.round(ty * -1) + PY;
     const hs = [[-4, 18, 20], [15, 24, 16], [30, 14, 18], [cx - 30, 20, 16], [cx + 48, 22, 18], [cx + 64, 16, 20], [W - 18, 26, 22]];
     hs.forEach(([hx, hh, hw], i) => {
       const y = hz - hh;
@@ -412,7 +414,7 @@
     }
     R(kx + 21, hz - 9, 9, 9, C.wood); R(kx + 22, hz - 8, 7, 8, C.tealD);
     // snow bank and road
-    OX = Math.round(tx * -4); OY = 0;
+    OX = Math.round(tx * -4); OY = PY;
     R(-6, hz, W + 12, 9, C.slush); R(-6, hz, W + 12, 1, C.snow);
     for (let x = 2; x < W; x += 17) R(x, hz + 4 + (x % 3), 7, 1, C.slushD);
     R(-6, hz + 9, W + 12, H - hz, C.wall);
@@ -427,24 +429,46 @@
     OX = OY = 0;
   }
 
+  // ---------- the doormat: a letter came under the door ----------
+  function drawLetter() {
+    OX = OY = 0;
+    R(0, 0, W, H, C.woodD);
+    const planks = [0, 13, 29, 41, 58, 70, 87, 99, 116, 128, 145, 157, 170];
+    planks.forEach((x, i) => { R(x, 0, 1, H, C.ink); if (i % 3 === 1) R(x + 4, (i * 37) % H, 1, 9, C.wood); });
+    for (let i = 0; i < 9; i++) R((i * 29 + 7) % W, (i * 53) % H, 6, 1, C.wood);
+    // light from the street under the door
+    R(0, 0, W, 6, C.ink);
+    dither(0, 6, W, 3, C.sodium, st.t & 1);
+    // the mat
+    const mw = Math.min(W - 16, 110), mx = (W - mw) >> 1, my = 40;
+    R(mx, my, mw, 70, C.plum); R(mx + 3, my + 3, mw - 6, 64, C.smoke); R(mx + 5, my + 5, mw - 10, 60, C.plum);
+    // the envelope, a little crooked, with the clinic's teal mark
+    const ex = (W >> 1) - 18, ey = my + 22;
+    R(ex + 1, ey + 1, 36, 22, C.ink);
+    R(ex, ey, 36, 22, C.snow);
+    for (let k = 0; k < 9; k++) { P(ex + k * 2, ey + k, C.slushD); P(ex + 35 - k * 2, ey + k, C.slushD); }
+    R(ex + 27, ey + 14, 6, 5, C.tealD);
+    OX = OY = 0;
+  }
+
   // ---------- frame loop ----------
   function tick() {
     st.t++;
     st.tilt.x += (st.tiltTarget.x - st.tilt.x) * 0.25;
     st.tilt.y += (st.tiltTarget.y - st.tilt.y) * 0.25;
     const slow = st.panel === 'script' ? 0.3 : 1;
-    if (!reduce) for (const f of snow) {
+    if (!motionOff()) for (const f of snow) {
       f.y += f.v * slow * f.z; f.d += 0.15;
       f.x += Math.sin(f.d) * 0.25 * slow;
       if (f.y > H) { f.y = -2; f.x = seeded() * W; }
     }
     if (st.flicker > 0) st.flicker--;
     if (st.tube > 0) st.tube--;
-    else if (!reduce && Math.random() < 0.006) st.tube = 1 + Math.floor(Math.random() * 2);
+    else if (scene === 'desk' && Math.random() < 0.006) { st.tube = motionOff() ? 0 : 1 + Math.floor(Math.random() * 2); snd('tube', { vol: 0.7 }); }
     if (st.typing > 0) st.typing--;
     if (st.running > 0) st.running--;
     if (st.ranaLook > 0) st.ranaLook--;
-    else if (st.panel !== 'script' && !reduce && --st.ranaNextLook <= 0) {
+    else if (st.panel !== 'script' && !motionOff() && --st.ranaNextLook <= 0) {
       st.ranaLook = 16; st.ranaNextLook = 90 + Math.floor(Math.random() * 90);
     }
     if (st.shake > 0) st.shake--;
@@ -453,7 +477,7 @@
   function draw() {
     if (!ctx) return;
     g = bctx;
-    if (scene === 'desk') drawDesk(); else drawTown();
+    if (scene === 'desk') drawDesk(); else if (scene === 'letter') drawLetter(); else drawTown();
     // foreground snow on the town only (indoors it stays outside the window)
     if (scene === 'town') {
       OX = OY = 0;
@@ -498,14 +522,15 @@
 
   async function zoomTo(id) {
     const L = scene === 'desk' ? deskLayout().objects[id] : null;
-    const f = L ? { x: L.x + L.w / 2, y: L.y + L.h / 2 } : townLayout().clinicWindow;
+    const T = townLayout();
+    const f = L ? { x: L.x + L.w / 2, y: L.y + L.h / 2 } : id === 'door' ? { x: T.cx + 17, y: T.hz - 6 } : T.clinicWindow;
     st.zoom.fx = f.x; st.zoom.fy = f.y;
     tagLayer.innerHTML = '';
-    if (reduce) return;
+    if (motionOff()) return;
     for (const z of [2, 3]) { st.zoom.z = z; draw(); await wait(85); }
   }
   async function zoomOut() {
-    if (!reduce) for (const z of [2]) { st.zoom.z = z; draw(); await wait(70); }
+    if (!motionOff()) for (const z of [2]) { st.zoom.z = z; draw(); await wait(70); }
     st.zoom.z = 1; draw(); placeTags();
   }
 
@@ -516,22 +541,30 @@
     set(opts) { Object.assign(st, opts); placeTags(); draw(); },
     get scale() { return S; },
     zoomTo, zoomOut,
-    shake() { if (!reduce) st.shake = 4; },
-    error() { st.flicker = reduce ? 0 : 5; if (!reduce) st.shake = 4; },
+    shake() { if (!motionOff()) st.shake = 4; },
+    error() { st.flicker = motionOff() ? 0 : 5; if (!motionOff()) st.shake = 4; },
     look() { st.ranaLook = 30; },
     typing(frames = 6) { st.typing = Math.max(st.typing, frames); },
     run(frames) { st.running = frames; st.typing = frames; },
     async shutdown() {
       // monitor collapses, then the lamp clicks off
-      for (const c of [0.6, 0.3, 0.1, 0.05]) { st.crt = c; draw(); await wait(reduce ? 0 : 90); }
+      snd('crt-off');
+      for (const c of [0.6, 0.3, 0.1, 0.05]) { st.crt = c; draw(); await wait(motionOff() ? 0 : 90); }
       st.monitorOn = false; st.crt = 1; draw();
-      await wait(reduce ? 0 : 250);
-      st.lampOn = false; draw();
-      await wait(reduce ? 0 : 400);
+      await wait(motionOff() ? 0 : 250);
+      st.lampOn = false; snd('lamp'); draw();
+      await wait(motionOff() ? 0 : 400);
     },
-    async blackout() { for (const b of [1, 2]) { st.blackout = b; draw(); await wait(reduce ? 0 : 140); } },
+    async pan(from, to, ms) {
+      if (motionOff()) { st.pan = to; draw(); return; }
+      const steps = Math.max(1, Math.round(ms / (1000 / FPS)));
+      for (let i = 0; i <= steps; i++) { st.pan = from + (to - from) * (1 - Math.pow(1 - i / steps, 2)); await wait(1000 / FPS); }
+    },
+    async blackout() { for (const b of [1, 2]) { st.blackout = b; draw(); await wait(motionOff() ? 0 : 140); } },
     async wake() {
-      st.blackout = 1; st.lampOn = true; st.monitorOn = true; draw(); await wait(reduce ? 0 : 140);
+      st.blackout = 1; st.lampOn = true; st.monitorOn = true; draw();
+      if (scene === 'desk') { snd('lamp'); snd('crt-on', { delay: 0.25 }); }
+      await wait(motionOff() ? 0 : 140);
       st.blackout = 0; draw();
     },
   };

@@ -30,6 +30,9 @@ function expect(id, code, { pass, guess, bug, error }) {
 const blank = (id, i) => L[id].template.replace('{0}', L[id].chips[i]);
 const order = (id, idx) => idx.map((i) => L[id].lines[i]).join('\n');
 
+expect('s0', blank('s0', 0), { pass: true, guess: 0 });
+expect('s0', blank('s0', 1), { pass: true, guess: 1 });
+expect('s0', L.s0.hints[2], { pass: true, guess: 0 });
 expect('s1', blank('s1', 0), { pass: true, guess: 0 });
 expect('s1', blank('s1', 1), { pass: true, guess: 0 });
 expect('s1', blank('s1', 2), { pass: false, guess: 2, error: 'SyntaxError' });

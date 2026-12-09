@@ -11,6 +11,74 @@
 
   const LEVELS = [
     {
+      id: 's0',
+      shift: 0,
+      title: 'Induction',
+      practice: true,
+      concepts: [],
+      memo: [
+        'Welcome to your first night.',
+        'Every task arrives as a memo like this one. It says what to do and what the audit expects to see.',
+        'Tonight is practice. Say good evening to the system.',
+        'The handbook, on the left of your desk, explains every procedure.',
+      ],
+      cards: () => [
+        {
+          id: 'TR-0000',
+          kind: 'training',
+          date: 'A morning, year unknown',
+          feeling: 'calm',
+          intensity: 2,
+          text: 'A kitchen in the morning. The radio is on. Someone hums along to a song they do not know the words to.',
+          note: 'Training sample. Read only.',
+        },
+      ],
+      mode: 'blanks',
+      template: 'print({0})',
+      chips: ['"good evening"', '"hello, desk 9"'],
+      guess: {
+        question: 'Stamp a guess. What will the system show?',
+        options: [
+          { text: 'good evening', test: (r) => !r.error && last(r) === 'good evening' },
+          { text: 'hello, desk 9', test: (r) => !r.error && last(r) === 'hello, desk 9' },
+          { text: 'An incident form', test: (r) => !!r.error },
+        ],
+      },
+      check: (r) => [{ label: 'Printed', expected: 'a greeting', actual: printed(r), ok: !r.error && last(r).length > 0 }],
+      passNote: () =>
+        'That is the whole job. Read the memo, read the cards, write the script, stamp a guess, run it, then check the audit. Every shift adds one new procedure, and the handbook gets a new page for it.',
+      hints: [
+        'pick either strip. both are text, both have quotes, both work.',
+        'the quotes tell python where the text starts and where it ends.',
+        'print("good evening")',
+      ],
+      errorHints: {},
+      handbook: {
+        title: 'What a script is',
+        body: [
+          'A script is a list of instructions for the computer, one on each line.',
+          'Python reads it from the top line down and does exactly what each line says.',
+          'print() is the first instruction you need. It shows whatever is inside its brackets.',
+          'When Python cannot follow a line, it stops and says why. The clinic prints that on an incident form.',
+        ],
+        example: 'print("good evening")',
+      },
+      endNote: [
+        'Induction complete.',
+        'Rana, desk 4, on office chat:',
+        { quote: 'see you tomorrow night. same desk. it is always the same desk' },
+      ],
+      coach: {
+        desk: 'you must be the new one. desk 9. i am rana, desk 4. tap the memo first, the work always starts there',
+        afterMemo: 'good. now the tray on the right. those cards are the memories in tonight\'s batch. read them before you touch anything',
+        afterCards: 'the monitor is where you write the procedure. it is python. it reads like english with brackets, you will see',
+        script: 'pick a strip to finish the line. then stamp a guess. the clinic wants a guess before every run, right or wrong',
+        audit: 'approved. that is the job. the handbook explains each procedure and the drawer has a scratch console',
+        endshift: 'one more thing. if a sentence on a card ever feels off, tap it. it goes in the notebook in your drawer. keep notes',
+      },
+    },
+
+    {
       id: 's1',
       shift: 1,
       title: 'Orientation',
@@ -290,4 +358,14 @@
   ];
 
   self.LEVELS = LEVELS;
+  // Story threads. A thread shows in the notebook once two of its details are pinned.
+  // Details match pinned sentences by a phrase. Missed details are never shown to the player.
+  const THREADS = [
+    { id: 'before', title: 'Someone sat at desk 9 before me.', match: ['previous clerk', 'came with it', 'not yours', 'nobody else will remember', 'always the same desk'] },
+    { id: 'names', title: 'Nobody here seems to have a name.', match: ['Welcome to the team', 'Name: not on file', 'mine never do'] },
+    { id: 'process', title: 'Processing changes more than the form says.', match: ['very bright now', 'not a field', 'looked at it twice'] },
+    { id: 'more', title: 'One patient keeps asking for more.', match: ['funeral', '31 cards'] },
+  ];
+  self.THREADS = THREADS;
+
 })();
